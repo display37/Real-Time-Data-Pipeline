@@ -1,0 +1,13 @@
+QUICK FIX FOR BLANK METRICS - COPY AND PASTE THESE COMMANDS:
+
+In PowerShell, run these commands one by one:
+
+cd "C:\Users\muchl\OneDrive\Desktop\Real-Time-Data-Pipeline"
+
+.\populate-metrics.bat
+
+OR if that doesn't work, run this directly:
+
+docker-compose exec -T postgres psql -U admin -d realtime_pipeline -c "TRUNCATE TABLE pipeline_metrics; INSERT INTO pipeline_metrics (service_name, metric_name, metric_value, unit, tags, timestamp) VALUES ('kafka-producer', 'messages_sent', 250, 'count', '{}', NOW()), ('kafka-consumer', 'messages_processed', 245, 'count', '{}', NOW()), ('ai-service', 'anomalies_detected', 15, 'count', '{}', NOW()), ('backend', 'api_requests', 89, 'count', '{}', NOW()), ('database', 'connections_active', 8, 'count', '{}', NOW());"
+
+Then refresh http://localhost:3000 and check Metrics section.

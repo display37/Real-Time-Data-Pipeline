@@ -1,0 +1,93 @@
+version: '3.8'
+
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.4.0
+    ports:
+      - "2181:2181"
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+
+  kafka:
+    image: confluentinc/cp-kafka:7.4.0
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: true
+
+  postgres:
+    image: postgres:15
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: realtime_pipeline
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  kafka-producer:
+    build: ./kafka-producer
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_BROKER: kafka:9092
+      KAFKA_TOPIC_RAW: raw-data
+
+  kafka-consumer:
+    build: ./kafka-consumer
+    depends_on:
+      - kafka
+      - postgres
+    environment:
+      KAFKA_BROKER: kafka:9092
+      KAFKA_TOPIC_RAW: raw-data
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: realtime_pipeline
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+
+  ai-service:
+    build: ./ai-service
+    depends_on:
+      - kafka
+      - postgres
+    environment:
+      KAFKA_BROKER: kafka:9092
+      KAFKA_TOPIC_RAW: raw-data
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: realtime_pipeline
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+
+  backend:
+    build: ./backend
+    depends_on:
+      - postgres
+    ports:
+      - "8000:8000"
+    environment:
+      PORT: 8000
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: realtime_pipeline
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    environment:
+      REACT_APP_API_URL: http://localhost:8000
+
+volumes:
+  postgres_data:

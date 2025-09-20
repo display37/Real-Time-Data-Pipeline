@@ -1,0 +1,35 @@
+EXACT COMMANDS TO HOST ON LOCALHOST
+===================================
+
+OPTION 1 - Use the simple script (RECOMMENDED):
+1. Double-click: simple-start.bat
+2. Wait for completion
+3. Open http://localhost:3000
+
+OPTION 2 - Manual commands:
+1. Open PowerShell as Administrator
+2. Run these commands one by one:
+
+cd "C:\Users\muchl\OneDrive\Desktop\Real-Time-Data-Pipeline"
+docker-compose down -v
+docker system prune -f
+docker-compose -f docker-compose.simple.yml up --build
+
+OPTION 3 - If still having issues:
+1. Restart Docker Desktop
+2. Run:
+cd "C:\Users\muchl\OneDrive\Desktop\Real-Time-Data-Pipeline"
+docker-compose down -v
+docker system prune -a -f
+docker-compose build --no-cache
+docker-compose up
+
+ACCESS POINTS:
+- Frontend: http://localhost:3000
+- Backend: http://localhost:8000  
+- AI Service: http://localhost:5000
+
+TROUBLESHOOTING:
+- If ports are busy: netstat -ano | findstr :3000
+- Kill process: taskkill /PID <PID> /F
+- Clean Docker: docker system prune -a

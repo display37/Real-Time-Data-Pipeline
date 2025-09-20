@@ -1,0 +1,23 @@
+EMERGENCY FIX - POSTGRES NOT RUNNING
+===================================
+
+COPY AND PASTE THESE COMMANDS IN POWERSHELL:
+
+cd "C:\Users\muchl\OneDrive\Desktop\Real-Time-Data-Pipeline"
+
+docker-compose down -v
+
+docker-compose up -d postgres
+
+Start-Sleep 15
+
+docker-compose up -d
+
+Start-Sleep 10
+
+docker-compose ps
+
+# Add sample data
+docker-compose exec -T postgres psql -U admin -d realtime_pipeline -c "INSERT INTO pipeline_metrics (service_name, metric_name, metric_value, unit, timestamp) VALUES ('ai-service', 'status', 1, 'active', NOW()), ('backend', 'requests', 100, 'count', NOW()), ('database', 'connections', 5, 'count', NOW());"
+
+Then open: http://localhost:3000

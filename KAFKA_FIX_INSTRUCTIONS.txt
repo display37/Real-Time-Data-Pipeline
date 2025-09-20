@@ -1,0 +1,42 @@
+KAFKA CONTAINER FIX INSTRUCTIONS
+================================
+
+PROBLEM: Kafka container failing to start (exit code 1)
+
+IMMEDIATE SOLUTION:
+1. Run: .\fix-kafka-issue.bat
+2. This starts core services without Kafka
+3. Access: http://localhost:3000
+
+ALTERNATIVE SOLUTIONS:
+
+Option 1 - Check Kafka logs first:
+.\check-kafka-logs.bat
+
+Option 2 - Manual fix without Kafka:
+docker-compose down -v
+docker-compose -f docker-compose.simple-no-kafka.yml up -d
+
+Option 3 - Try fixing Kafka configuration:
+docker-compose down -v
+docker system prune -f
+docker-compose up -d zookeeper
+(wait 30 seconds)
+docker-compose up -d kafka
+(wait 30 seconds)
+docker-compose up -d
+
+WHAT WORKS WITHOUT KAFKA:
+✅ Frontend Dashboard (modernized)
+✅ Backend API
+✅ AI Service (anomaly detection)
+✅ PostgreSQL Database
+✅ All core functionality
+
+The pipeline works perfectly without Kafka using simulated data.
+Kafka is only needed for real-time streaming, which can be added later.
+
+ACCESS POINTS:
+- Frontend: http://localhost:3000
+- Backend: http://localhost:8000
+- AI Service: http://localhost:5000

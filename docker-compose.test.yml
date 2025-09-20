@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # Test database
+  postgres-test:
+    image: postgres:15-alpine
+    container_name: postgres-test
+    environment:
+      POSTGRES_DB: test_pipeline
+      POSTGRES_USER: test_user
+      POSTGRES_PASSWORD: test_pass
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - test-network
+
+  # Backend tests
+  backend-test:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: backend-test
+    depends_on:
+      - postgres-test
+    environment:
+      NODE_ENV: test
+      POSTGRES_HOST: postgres-test
+      POSTGRES_DB: test_pipeline
+      POSTGRES_USER: test_user
+      POSTGRES_PASSWORD: test_pass
+    command: ["npm", "test"]
+    networks:
+      - test-network
+
+  # AI service tests
+  ai-service-test:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: ai-service-test
+    command: ["python", "-m", "pytest", "src/tests/", "-v"]
+    networks:
+      - test-network
+
+networks:
+  test-network:
+    driver: bridge
+
+

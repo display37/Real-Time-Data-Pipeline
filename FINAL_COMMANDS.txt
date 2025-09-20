@@ -1,0 +1,61 @@
+REAL-TIME DATA PIPELINE - EXACT COMMANDS TO RUN
+==============================================
+
+PREREQUISITES:
+1. Docker Desktop installed and running
+2. At least 8GB RAM available
+
+STEP-BY-STEP COMMANDS:
+======================
+
+1. Open Command Prompt or PowerShell as Administrator
+
+2. Navigate to project directory:
+   cd "C:\Users\muchl\OneDrive\Desktop\Real-Time-Data-Pipeline"
+
+3. Clean any existing containers:
+   docker-compose down -v
+   docker system prune -f
+
+4. Run the project (choose ONE option):
+
+   OPTION A - Simple version (recommended):
+   docker-compose -f docker-compose.simple.yml up --build
+
+   OPTION B - Full version:
+   docker-compose up --build
+
+   OPTION C - Use the batch file:
+   fix-and-run.bat
+
+5. Wait for all services to start (5-10 minutes first time)
+
+6. Access the application:
+   - Frontend: http://localhost:3000
+   - Backend API: http://localhost:8000
+   - API Docs: http://localhost:8000/docs
+
+TROUBLESHOOTING:
+===============
+
+If you get errors:
+1. Make sure Docker Desktop is running
+2. Close any applications using ports 3000, 8000, 9092, 5432
+3. Try: docker system prune -a
+4. Restart Docker Desktop
+5. Run the commands again
+
+To stop the application:
+Press Ctrl+C in the terminal
+
+To completely clean up:
+docker-compose down -v
+docker system prune -a
+
+WHAT YOU SHOULD SEE:
+===================
+- Terminal logs from all services
+- Frontend dashboard at localhost:3000
+- Real-time data streaming
+- AI anomaly detection working
+- Backend API responding at localhost:8000
